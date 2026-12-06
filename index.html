@@ -1,0 +1,344 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AccessPath Lite</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=DM+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0a0a0a;--fg:#f4f4f2;--mute:#8d8d8d;--ln:#2b2b2b;--card:#131313;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[data-theme=light]{--bg:#f6f6f3;--fg:#0a0a0a;--mute:#666;--ln:#d4d4d0;--card:#fff;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:18px/1.55 "DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--fg);overflow-x:hidden;transition:background .4s,color .4s}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1;margin:.4em 0 .3em;font-weight:800;letter-spacing:-.02em}h2{font-size:clamp(1.8rem,5vw,3rem)}h3{font-size:1.25rem}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px}.wrap{max-width:1120px;margin:0 auto;padding:1rem}
+#spot{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(420px circle at var(--x,50%) var(--y,30%),color-mix(in srgb,var(--fg) 11%,transparent),transparent 70%)}
+header,main,footer,.sim{position:relative;z-index:1}.sim{border-bottom:1px solid var(--ln);color:var(--mute);padding:.4rem 1rem;font-size:.82rem;text-align:center}
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}header .wrap{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;justify-content:space-between}
+.logo{font:800 1.3rem "Bricolage Grotesque",sans-serif;letter-spacing:-.03em}nav{display:flex;flex-wrap:wrap;gap:.1rem;align-items:center}
+nav button{background:none;border:0;color:var(--mute);font:600 .95rem "DM Sans";padding:.6rem .75rem;min-height:44px;border-radius:99px;cursor:pointer}nav button:hover,nav button.on{color:var(--fg)}nav button.on{box-shadow:inset 0 -2px var(--fg);border-radius:0}
+#theme{display:flex;align-items:center;gap:.55rem;color:var(--fg)!important;font-size:.85rem!important}
+.trk{display:inline-block;position:relative;width:50px;height:28px;border:2px solid var(--fg);border-radius:99px;transition:background .25s}
+.knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--fg);transition:transform .25s,background .25s}
+#theme[data-l=true] .trk{background:var(--fg)}#theme[data-l=true] .knob{transform:translateX(22px);background:var(--bg)}
+.mbtn{display:flex!important;align-items:center;gap:.5rem;color:var(--fg)!important;border:2px solid var(--fg)!important;border-radius:99px!important}
+.bars{display:grid;gap:4px}.bars i{display:block;width:18px;height:2px;background:var(--fg);transition:.25s}.mbtn[aria-expanded=true] .bars i:nth-child(1){transform:translateY(6px) rotate(45deg)}.mbtn[aria-expanded=true] .bars i:nth-child(2){opacity:0}.mbtn[aria-expanded=true] .bars i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+#mnu{position:absolute;right:1rem;top:calc(100% + .4rem);width:min(300px,92vw);display:flex;flex-direction:column;padding:.5rem;border:1px solid var(--ln);border-radius:20px;background:var(--card);border:2px solid var(--fg);box-shadow:0 20px 50px #0008;animation:pop .25s ease}#mnu[hidden]{display:none}
+#mnu button{background:none;border:0;color:var(--fg);font:800 1.1rem "Bricolage Grotesque",sans-serif;text-align:left;padding:.8rem 1rem;min-height:48px;border-radius:12px;cursor:pointer}#mnu button:hover,#mnu button.on{background:color-mix(in srgb,var(--fg) 14%,transparent)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}@media(max-width:460px){.swl{display:none}}
+.btn{background:var(--fg);color:var(--bg);border:2px solid var(--fg);border-radius:99px;padding:.65rem 1.5rem;min-height:46px;font:700 1rem "DM Sans";cursor:pointer;transition:transform .2s}.btn:hover{transform:scale(1.04)}.btn.alt{background:transparent;color:var(--fg)}.btn.sm{padding:.2rem 1rem;min-height:38px;font-size:.9rem}
+#app{opacity:0;transform:translateY(12px)}#app.in{opacity:1;transform:none;transition:.5s cubic-bezier(.2,.8,.2,1)}
+.big{font-size:clamp(3.2rem,15vw,10.5rem);line-height:.88;margin:.2em 0;text-transform:uppercase}.big .ln{display:block;overflow:hidden;padding-bottom:.05em}.big .ln span{display:block;transform:translateY(105%);animation:up 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.14s)}@keyframes up{to{transform:none}}
+.steps{display:grid;gap:0;border-top:1px solid var(--ln)}.step{display:grid;grid-template-columns:3rem 1fr;gap:1rem;border-bottom:1px solid var(--ln);padding:1.3rem 0;transition:padding .3s}.step:hover{padding-left:1rem}.step b{font:800 1.6rem "Bricolage Grotesque"}.step h3{margin:0}.step p{margin:.2rem 0 0;color:var(--mute)}
+.rv{opacity:0;transform:translateY(30px);transition:.8s cubic-bezier(.2,.8,.2,1)}.rv.v{opacity:1;transform:none}
+label{display:block;font-weight:700;margin:.9rem 0 .25rem}input,select,textarea{width:100%;font:inherit;padding:.65rem .9rem;min-height:48px;border:2px solid var(--fg);border-radius:12px;background:var(--bg);color:var(--fg)}
+.search{font:800 clamp(1.4rem,4vw,2.2rem) "Bricolage Grotesque";border-radius:0;border:0;border-bottom:3px solid var(--fg);padding-left:0;background:transparent}
+.badge{display:inline-block;border:2px solid var(--fg);border-radius:99px;padding:0 .65rem;font-size:.85rem;font-weight:700;white-space:nowrap}.Available,.Approved,.Resolved{background:var(--fg);color:var(--bg)}.Unavailable,.Rejected{text-decoration:line-through}.Unknown,.Pending{border-style:dashed;color:var(--mute);border-color:var(--mute)}
+.rowitem{display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;width:100%;text-align:left;background:none;color:var(--fg);border:0;border-bottom:1px solid var(--ln);padding:1.1rem .5rem;cursor:pointer;font:inherit;transition:background .25s,color .25s,padding .3s}
+.rowitem:hover,.rowitem:focus-visible{background:var(--fg);color:var(--bg);padding-left:1.4rem}.rowitem b{font:800 1.1rem "Bricolage Grotesque"}.rowitem strong{font:800 clamp(1.2rem,3.4vw,1.9rem) "Bricolage Grotesque";display:block;line-height:1.1}.rowitem small{display:block;opacity:.7}
+.row{display:flex;justify-content:space-between;gap:.5rem;border-bottom:1px solid var(--ln);padding:.45rem 0}.note{border:1px dashed var(--mute);border-radius:10px;padding:.4rem .8rem;font-size:.9rem;color:var(--mute)}
+#map{position:relative;z-index:0;height:320px;border:2px solid var(--fg);border-radius:18px}
+#lay{position:absolute;left:0;top:0;width:1000px;height:700px;transform-origin:0 0}#lay button{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;border:3px solid var(--bg);outline:2px solid var(--fg);background:var(--fg);color:var(--bg);font-weight:800;cursor:pointer}#lay button:hover,#lay button:focus-visible{transform:translate(-50%,-50%) scale(1.3);z-index:2}
+#lay button em{position:absolute;left:44px;top:50%;transform:translateY(-50%);background:var(--fg);color:var(--bg);font:700 .8rem "DM Sans";font-style:normal;padding:.1rem .5rem;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none}#lay button:hover em,#lay button:focus-visible em{opacity:1}
+.zoom{position:absolute;right:.6rem;top:.6rem;z-index:3;display:grid;gap:.3rem}.zoom button{width:44px;height:44px;border-radius:12px;border:2px solid var(--fg);background:var(--bg);color:var(--fg);font:800 1.3rem sans-serif;cursor:pointer}
+dialog{width:min(620px,94vw);max-height:90vh;overflow:auto;border:2px solid var(--fg);border-radius:22px;background:var(--bg);color:var(--fg);padding:1.3rem}dialog::backdrop{background:#000a;backdrop-filter:blur(4px)}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:16px}table{border-collapse:collapse;width:100%;min-width:560px}th,td{padding:.6rem;text-align:left;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mute)}
+.grid{display:grid;gap:1rem}@media(min-width:720px){.grid.c4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}}.stat{border:1px solid var(--ln);border-radius:16px;padding:1rem}.stat h2{margin:0}
+#toast{position:fixed;left:1rem;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);font-weight:700;padding:.8rem 1.1rem;border-radius:14px;display:none;z-index:99}@media(min-width:720px){#toast{left:auto;max-width:360px}}
+.chk{display:flex;gap:.7rem;align-items:flex-start;font-weight:500;margin:.35rem 0}.chk input{width:24px;min-height:24px;margin-top:.15rem}.err{font-weight:700;text-decoration:underline wavy}#cur{position:fixed;left:-18px;top:-18px;width:36px;height:36px;border:2px solid var(--fg);border-radius:50%;pointer-events:none;z-index:200;display:none;mix-blend-mode:difference;background:#fff0;transition:width .2s,height .2s,margin .2s,background .2s}body.fine #cur{display:block}#cur.big{width:70px;height:70px;margin:-17px 0 0 -17px;background:#fff}
+footer{padding:2rem 1rem;color:var(--mute);text-align:center;font-size:.85rem}
+.who{padding:.5rem 1rem;color:var(--mute);font-size:.9rem;border-bottom:1px solid var(--ln);margin-bottom:.3rem}.tabs{display:flex;gap:.5rem;margin:1rem 0}.gate{border:2px solid var(--fg);border-radius:18px;padding:1.2rem;max-width:560px}
+
+/* ===== design + responsive pass ===== */
+[data-theme=dark]{--bg:#0a0a0a;--fg:#f4f4f2;--mute:#8d8d8d;--ln:#2b2b2b;--card:#131313;--ac:#f4f4f2;--onac:#0a0a0a;--err:#ff7b7b}
+[data-theme=light]{--bg:#f6f6f3;--fg:#0a0a0a;--mute:#666;--ln:#d4d4d0;--card:#fff;--ac:#0a0a0a;--onac:#f6f6f3;--err:#c0242b}
+.wrap{padding:1rem clamp(1rem,4vw,2rem)}header{top:env(safe-area-inset-top,0px)}
+#spot{background:radial-gradient(460px circle at var(--x,50%) var(--y,30%),color-mix(in srgb,var(--ac) 11%,transparent),transparent 70%)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.logo{display:inline-flex;align-items:center;gap:.55rem}.dot{width:14px;height:14px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;background:var(--ac);border-color:var(--ac);color:var(--onac)}
+.btn.alt{background:transparent;color:var(--fg);border-color:var(--mute)}.btn.alt:hover{border-color:var(--ac)}
+main p>.btn{margin:.25rem .25rem .25rem 0}
+input,select,textarea{background:var(--card);border-color:var(--mute)}
+.stat,.gate,dialog{background:var(--card)}.stat h2{color:var(--ac)}.gate{border-color:var(--ac)}
+.badge{border-color:currentColor}.Available,.Approved,.Resolved{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+#l{display:grid;gap:.7rem;margin-top:1rem}
+.rowitem{border:1px solid var(--ln);border-radius:16px;background:var(--card);padding:1rem;grid-template-columns:2.4rem 1fr}
+.rowitem:hover,.rowitem:focus-visible{background:var(--card);color:var(--fg);padding:1rem;border-color:var(--ac);transform:translateY(-2px)}.rowitem b{color:var(--ac)}
+.step b{color:var(--ac)}.step{border-radius:12px}
+td{overflow-wrap:anywhere}.tw{background:var(--card)}.tw table{min-width:760px}
+td .badge{margin:0 0 .45rem}td .btn,td select{margin-top:.3rem}td select{max-width:100%}
+.grid.c4{grid-template-columns:1fr 1fr}
+@media(max-width:720px){
+.tw{border:0;overflow:visible;background:none}.tw table,.tw tbody,.tw tr,.tw td{display:block;min-width:0;width:100%}.tw thead{position:absolute;left:-9999px}
+.tw tr{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:.5rem .9rem;margin-bottom:.8rem}
+.tw td{border:0;padding:.45rem 0}.tw td::before{content:attr(data-label);display:block;font-size:.78rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#map{height:280px}.big{font-size:clamp(2.6rem,14vw,6rem)}.btn{width:100%}.btn.sm{width:auto}main p>.btn{margin-right:0}}
+@media(max-width:480px){body{font-size:17px}h2{font-size:1.7rem}dialog{width:96vw;padding:1rem}.tabs .btn{width:auto}}
+
+.err{color:var(--err);text-decoration:none}.err:not(:empty){margin:.6rem 0;padding:.5rem .8rem;border:2px solid var(--err);border-radius:10px}.err:not(:empty)::before{content:"\26A0\FE0E "}
+.btn{transition:transform .15s,box-shadow .15s;box-shadow:0 4px 0 color-mix(in srgb,var(--fg) 30%,transparent)}.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--fg) 30%,transparent)}
+
+/* ===== v3: fixed responsive header, new hero, always-on animation ===== */
+:root{padding-top:0;--hh:68px;--f1:#3b3b3b;--f2:#272727;--f3:#1b1b1b;--s1:#171717;--s2:#101010;--rt:#2e2e2e}
+[data-theme=light]{--f1:#ffffff;--f2:#e6e6e1;--f3:#d3d3cd;--s1:#fcfcfa;--s2:#e9e9e4;--rt:#e2e2dc}
+html,body{max-width:100%;overflow-x:hidden}body{padding-top:var(--hh)}
+header{position:fixed;top:0;left:0;right:0;padding-top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 92%,transparent)}
+header .wrap{flex-wrap:nowrap;gap:.6rem;padding-top:.6rem;padding-bottom:.6rem}
+.logo{white-space:nowrap;flex:0 1 auto;min-width:0}nav{flex:0 0 auto;flex-wrap:nowrap}
+#mnu{right:clamp(.75rem,4vw,2rem);width:min(320px,calc(100vw - 1.5rem));max-height:calc(100dvh - var(--hh) - 1rem);overflow-y:auto}
+#how{scroll-margin-top:calc(var(--hh) + 12px)}
+@media(max-width:400px){.mbtn span:last-child{display:none}.mbtn{padding:.6rem .8rem!important;gap:0!important}.logo{font-size:1.15rem}nav button{padding:.6rem .5rem}}
+
+/* hero */
+.hero{display:grid;gap:1.2rem;align-items:center;padding:.6rem 0 1.5rem}
+@media(min-width:900px){.hero{grid-template-columns:1.02fr 1fr;gap:2rem;min-height:min(640px,calc(100dvh - var(--hh) - 2rem))}}
+.chip{display:inline-block;border:1px solid var(--ln);background:var(--card);border-radius:99px;padding:.3rem .85rem;font-size:.82rem;font-weight:600;color:var(--mute);animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.hero .big{font-size:clamp(2.8rem,13vw,4.8rem);margin:.3em 0 .25em}
+@media(min-width:900px){.hero .big{font-size:clamp(3.4rem,7vw,6.2rem)}}
+.lead{color:var(--mute);max-width:46ch;font-size:1.1rem;margin:0 0 1.3rem;animation:rise .8s .55s cubic-bezier(.2,.8,.2,1) both}
+.cta{display:flex;flex-wrap:wrap;gap:.7rem;animation:rise .8s .7s cubic-bezier(.2,.8,.2,1) both}
+@media(max-width:720px){.cta:not(.trio) .btn{flex:1 1 100%}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.hvis{min-width:0}
+
+/* real 3D rotating scene */
+.stage{position:relative;width:100%;max-width:600px;aspect-ratio:560/440;margin-inline:auto;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;animation:rise .9s .2s cubic-bezier(.2,.8,.2,1) both}
+.stage.drag{cursor:grabbing}.stage:focus-visible{outline:3px solid var(--ac);outline-offset:6px;border-radius:18px}
+.world{position:absolute;left:0;top:0;width:560px;height:440px;transform-origin:0 0;perspective:1500px;perspective-origin:280px 232px;pointer-events:none}
+.cam{position:absolute;left:280px;top:232px;width:0;height:0;transform-style:preserve-3d}
+.spin{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.bx{position:absolute;transform-style:preserve-3d}
+.f{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f i{position:absolute;display:block}
+.f.b{border:1.4px solid var(--fg)}.f.b.T{background:var(--f1)}.f.b.S,.f.b.W{background:var(--f2)}.f.b.E,.f.b.N{background:var(--f3)}
+.f.g{border:1px solid var(--mute)}.f.g.T{background-color:var(--s1);background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:36px 36px;background-position:-.5px -.5px}.f.g.S,.f.g.N,.f.g.E,.f.g.W{background:var(--s2)}
+.f i.win{background:var(--bg);border:1px solid var(--mute)}.f i.door{background:var(--bg);border:1.4px solid var(--fg)}
+.rp{position:absolute;backface-visibility:visible;background:repeating-linear-gradient(180deg,var(--fg) 0 5px,var(--bg) 5px 7px);border:1.5px solid var(--fg)}
+.rs{position:absolute;backface-visibility:visible}
+.gs{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gs .rtb{fill:none;stroke:var(--rt);stroke-width:12;stroke-linecap:round;stroke-linejoin:round}
+.gs .rt{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 10;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.gs .pk{fill:var(--rt);stroke:var(--mute);stroke-width:1}.gs .pkl{stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}.gs text{fill:var(--mute);font:800 30px "Bricolage Grotesque",system-ui,sans-serif}
+.gs .you circle:first-child{fill:var(--fg);stroke:var(--bg);stroke-width:2}
+.gs .ring{fill:none;stroke:var(--fg);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ping 1.6s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;will-change:transform,opacity}
+.pin>i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--fg);border:2px solid var(--bg);box-sizing:content-box;margin:-2px 0 0 -2px}
+.pin>s{position:absolute;left:-.75px;top:calc(var(--h,24px)*-1);width:1.5px;height:var(--h,24px);background:var(--fg)}
+.pin>b{position:absolute;left:0;top:calc(var(--h,24px)*-1);transform:translate(-50%,-100%)}
+.pin em{display:block;font:700 13px/1 "DM Sans",system-ui,sans-serif;font-style:normal;background:var(--fg);color:var(--bg);padding:.42rem .75rem;border-radius:99px;white-space:nowrap;animation:bob 3.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hvis{padding-top:2rem}.cta.trio .btn{padding-left:.7rem;padding-right:.7rem;white-space:nowrap;font-size:.95rem}.cta.trio .btn:first-child{font-size:1.05rem}
+.hint{text-align:center;color:var(--mute);font-size:.82rem;margin:.2rem 0 0}
+.cta.trio{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;max-width:480px}.cta.trio .btn:first-child{grid-column:1/-1;min-height:54px;font-size:1.05rem}
+/* sections below hero */
+.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:.5rem 0 2.2rem}
+.glance .stat{padding:.8rem .9rem;font-size:.85rem;line-height:1.3;color:var(--mute)}.glance .stat h2{font-size:clamp(1.8rem,7vw,3rem);margin:0 0 .2rem}
+.fac{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}@media(min-width:760px){.fac{grid-template-columns:repeat(3,1fr)}}
+.fc{border:1px solid var(--ln);background:var(--card);border-radius:18px;padding:1rem;transition:transform .25s,border-color .25s}.fc:hover{transform:translateY(-4px);border-color:var(--ac)}
+.fc svg{width:32px;height:32px;fill:none;stroke:var(--ac);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.4rem}
+.fc h3{margin:.1rem 0 .25rem;font-size:1.1rem}.fc p{margin:0;color:var(--mute);font-size:.9rem;line-height:1.4}
+.cta-box{border:2px solid var(--ac);border-radius:22px;background:var(--card);padding:1.4rem;margin:2.5rem 0 1rem;text-align:left}.cta-box h2{margin-top:0}.cta-box p{color:var(--mute);max-width:52ch}
+.rowitem:hover,.rowitem:focus-visible{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.gs .rt,.pin em,.gs .ring{animation:none!important}}
+</style></head><body>
+<div id="spot"></div>
+<header><div class="wrap"><span class="logo"><span class="dot"></span>AccessPath</span><nav id="nav" aria-label="Main"></nav></div><div id="mnu" hidden></div></header>
+<main class="wrap" id="app"></main><footer>AccessPath Lite, academic feasibility study prototype. Sample records are demonstration data.</footer>
+<div id="toast" role="status" aria-live="polite"></div><dialog id="dlg"></dialog><div id="cur"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={Available:'\u2714',Unavailable:'\u2716',Unknown:'?',Pending:'\u23F3',Approved:'\u2714',Rejected:'\u2716',Resolved:'\u2714'},bd=v=>`<span class="badge ${v}">${IC[v]} ${v}</span>`;
+const F={ramp:'Wheelchair ramp',elevator:'Elevator',restroom:'Accessible restroom',entrance:'Wheelchair-accessible entrance',parking:'Designated parking',path:'Pathway accessibility'};
+const CATS=['Hospitals and Clinics','Educational Institutions','Shopping Centers','Government Offices','Restaurants','Public Facilities'];
+const CON=['Broken wheelchair ramp','Blocked accessible entrance','Elevator unavailable','Inaccessible restroom','Damaged pathway','Incorrect accessibility information','Other'];
+const VAL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const unk=()=>Object.fromEntries(Object.keys(F).map(k=>[k,'Unknown']));
+let E=[];
+let R=[],PR=[],pn=1001,me=null,view='home',q='',cat='',curE=0,editId=0,delId=0,mp={x:0,y:0,z:1};
+let after='';
+const toast=m=>{const t=$('#toast');t.textContent=m;const bad=/^Could not/.test(m);t.style.background=bad?'#c0242b':'';t.style.color=bad?'#fff':'';t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3500)};
+const go=v=>{view=v;draw()},eName=i=>esc(E.find(e=>e.id==i)?.name),root=document.documentElement;
+if(matchMedia('(prefers-color-scheme:light)').matches)root.dataset.theme='light';
+const sb=(!/YOUR_/.test(SUPABASE_URL+SUPABASE_KEY)&&window.supabase)?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+const fromDb=r=>({id:r.id,name:r.name,cat:r.category,addr:r.address||'',desc:r.description||'',hours:r.opening_hours,contact:r.contact_information,lat:r.latitude,lng:r.longitude,demo:r.is_demo,verified:r.verified,notes:r.notes||'',f:Object.fromEntries(Object.keys(F).map(k=>[k,r[k]]))});
+async function loadE(){const{data,error}=await sb.from('establishments').select('*').order('name');if(error)toast('Could not load establishments: '+error.message);else E=data.map(fromDb)}
+async function loadMe(){const{data:{session}}=await sb.auth.getSession();if(!session){me=null;return}const{data}=await sb.from('profiles').select('full_name,role,suspended').eq('id',session.user.id).maybeSingle();me={id:session.user.id,name:data?.full_name||session.user.email,email:session.user.email,role:data?.role||'user',suspended:!!data?.suspended}}
+const TL=r=>PT[r.ptype]?.l||r.ptype;
+let mo=false;
+function nav(){const b=(v,t)=>`<button data-a="go" data-v="${v}" class="${view==v?'on':''}">${t}</button>`,l=root.dataset.theme=='light';
+$('#nav').innerHTML=`<button id="theme" data-l="${l}" aria-label="Switch to ${l?'dark':'light'} mode" data-a="theme"><span class="swl">${l?'Dark':'Light'} mode</span><span class="trk"><span class="knob"></span></span></button><button id="mb" class="mbtn" aria-label="Menu" data-a="menu" aria-expanded="${mo}" aria-controls="mnu"><span class="bars"><i></i><i></i><i></i></span><span>Menu</span></button>`;
+const m=$('#mnu');m.hidden=!mo;m.innerHTML=(me?`<div class="who">Signed in as ${esc(me.name)}</div>`:'')+b('home','Home')+b('dir','Establishments')+b('rep','Report an Issue')+b('mine','My Reports')+(me?.role=='admin'?b('admin','Admin'):'')+(me?`<button data-a="out">Log out</button>`:b('login','Log in')+b('signup','Sign up'))}
+async function draw(){mo=false;nav();const a=$('#app');a.classList.remove('in');await ({home,dir,login,signup,mine,admin,rep})[view]();void a.offsetWidth;a.classList.add('in');scrollTo(0,0);reveal()}
+function reveal(){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('v');io.unobserve(x.target)}}),{threshold:.15});document.querySelectorAll('.rv').forEach(n=>io.observe(n))}
+const FAC=[['Ramp','Slope for wheelchairs, strollers and walkers.','<path d="M3 20L21 8v12z"/><path d="M8 17l2-1.3M12 14.7l2-1.3"/>'],
+['Elevator','A lift for people who cannot use stairs.','<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 7.5l-3 3h6zM12 16.5l3-3H9z"/>'],
+['Restroom','An accessible restroom with enough space.','<circle cx="7" cy="5" r="2"/><path d="M7 9v5M4 21l3-7 3 7M4 11h6"/><circle cx="17" cy="5" r="2"/><path d="M14 21l3-11 3 11"/>'],
+['Entrance','A step-free, wide-enough way in.','<path d="M5 21V4h9v17M3 21h18M11 12v.01"/><path d="M14 8h5v13"/>'],
+['Parking','Designated PWD parking close to the door.','<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 17V8h3a3 3 0 010 6h-3"/>'],
+['Pathway','A clear, smooth path to get around.','<path d="M6 21c-2-6 13-5 12-10S9 7 11 3" stroke-dasharray="2 3.2"/><circle cx="6" cy="21" r="1.2"/>']];
+const T=36,OFF=5*T,U=n=>n*T;
+function bx(x,y,w,d,z0,z1,cls,dec,top){dec=dec||{};top=top||'';[x,y,w,d,z0,z1]=[x,y,w,d,z0,z1].map(U);const H=z1-z0,
+st={S:`left:0;top:${d-H}px;width:${w}px;height:${H}px;transform-origin:50% 100%;transform:rotateX(-90deg)`,N:`left:0;top:0;width:${w}px;height:${H}px;transform-origin:50% 0;transform:rotateX(90deg)`,
+E:`left:${w-H}px;top:0;width:${H}px;height:${d}px;transform-origin:100% 50%;transform:rotateY(90deg)`,W:`left:0;top:0;width:${H}px;height:${d}px;transform-origin:0 50%;transform:rotateY(-90deg)`,T:`left:0;top:0;width:${w}px;height:${d}px;transform:translateZ(${H}px)`},
+rc=(fc,r)=>{const[u0,u1,v0,v1]=r.slice(0,4).map(U),a=({S:[u0,H-v1],N:[u0,v0],E:[H-v1,u0],W:[v0,u0]})[fc],z=(fc=='S'||fc=='N')?[u1-u0,v1-v0]:[v1-v0,u1-u0];return `left:${a[0]}px;top:${a[1]}px;width:${z[0]}px;height:${z[1]}px`};
+return `<div class="bx" style="left:${x-OFF}px;top:${y-OFF}px;width:${w}px;height:${d}px;transform:translate3d(0,0,${z0}px)">`+['S','N','E','W','T'].map(fc=>`<div class="f ${cls} ${fc}" style="${st[fc]}">${(dec[fc]||[]).map(r=>`<i class="${r[4]}" style="${rc(fc,r)}"></i>`).join('')}${fc=='T'?top:''}</div>`).join('')+'</div>'}
+const PINS=[['Restroom',7.25,2.75,3.35],['Elevator',2.8,2.2,3.5],['Entrance',7,4.5,1.1,1],['Ramp',7,5.4,.35,1],['Parking',8.3,8.7,0],['Pathway',4.8,9.1,0],['You',.9,9.1,0]];
+function scene3(){const w=(us,v)=>us.map(u=>[u[0],u[1],v[0],v[1],'win']),A3=[[.4,1.1],[1.4,2.1],[2.4,3.1]],A4=[[.5,1.2],[1.5,2.2],[2.5,3.2]],B2=[[.4,1.1],[1.5,2.1]],
+route=[[.9,9.1],[4.8,9.1],[4.8,7.2],[7,7.2],[7,4.5]],d='M'+route.map(q=>q.map(U).join(',')).join('L'),
+svg=`<svg class="gs" viewBox="0 0 ${10*T} ${10*T}"><path class="rtb" d="${d}"/><path class="rt" d="${d}"/><rect class="pk" x="${U(7)}" y="${U(7.8)}" width="${U(2.6)}" height="${U(1.8)}"/><path class="pkl" d="M${U(7.9)} ${U(8.1)}V${U(9.3)}M${U(8.8)} ${U(8.1)}V${U(9.3)}"/><text x="${U(8.05)}" y="${U(7.65)+0}" opacity="0">P</text><g class="you"><circle r="6"/><circle class="ring" r="9"/><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></g></svg>`,
+rise=.45*T,len=1.8*T,ang=Math.atan(rise/len)*180/Math.PI,hyp=Math.hypot(rise,len),rx=U(7.6)-OFF,lx=U(6.4)-OFF,ry=U(4.5)-OFF;
+return `${bx(0,0,10,10,-.4,0,'g',{},svg)}
+${bx(1,1.5,2.5,2.5,0,2,'b',{S:w(B2,[.7,1.5]),N:w(B2,[.7,1.5]),E:w(B2,[.4,1.1]).concat(w([[1.5,2.1]],[.7,1.5])),W:w(B2,[.7,1.5])})}
+${bx(2.4,1.8,.8,.8,2,3.2,'b')}
+${bx(5.5,1,3.5,3.5,0,3.2,'b',{S:w(A3,[1.9,2.7]).concat([[1,2,.45,1.7,'door']]),N:w(A3,[1.9,2.7]).concat(w(A3,[.6,1.4])),E:w(A4,[1.9,2.7]).concat(w(A4,[.6,1.4])),W:w(A4,[1.9,2.7]).concat(w(A4,[.6,1.4]))})}
+<div class="rp" style="left:${lx}px;top:${ry}px;width:${U(1.2)}px;height:${hyp}px;transform-origin:50% 0;transform:translateZ(${rise}px) rotateX(${-ang}deg)"></div>
+<div class="rs" style="left:${rx-rise}px;top:${ry}px;width:${rise}px;height:${len}px;transform-origin:100% 50%;transform:rotateY(90deg);background:var(--f3);clip-path:polygon(0 0,100% 0,100% 100%)"></div>
+<div class="rs" style="left:${lx}px;top:${ry}px;width:${rise}px;height:${len}px;transform-origin:0 50%;transform:rotateY(-90deg);background:var(--f2);clip-path:polygon(0 0,100% 0,0 100%)"></div>`}
+function init3d(){const st=$('#stage');if(!st)return;const wd=$('#world'),cam=$('#cam'),sp=$('#spin'),pins=[...st.querySelectorAll('.pin')],
+red=matchMedia('(prefers-reduced-motion:reduce)').matches,AUTO=red?0:16,CX=280,CY=232,PS=1500;let a=32,tilt=57,vel=AUTO,drag=false,lx=0,ly=0,lt=0,k=1;
+const fit=()=>{k=st.clientWidth/560;wd.style.transform=`scale(${k})`};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(st);else addEventListener('resize',fit);
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function paint(){sp.style.transform=`rotateZ(${a}deg)`;cam.style.transform=`rotateX(${tilt}deg)`;const r=a*Math.PI/180,t=tilt*Math.PI/180,ca=Math.cos(r),sa=Math.sin(r),ct=Math.cos(t),stt=Math.sin(t);
+pins.forEach(n=>{const X=+n.dataset.x,Y=+n.dataset.y,Z=+n.dataset.z,x1=X*ca-Y*sa,y1=X*sa+Y*ca,y2=y1*ct-Z*stt,z2=y1*stt+Z*ct,sc=PS/(PS-z2);
+n.style.transform=`translate(${(CX+x1*sc)*k}px,${(CY+y2*sc)*k}px)`;n.style.opacity=n.dataset.f?clamp((ca+.15)*4,0,1):1})}
+st.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;lt=e.timeStamp;st.classList.add('drag');try{st.setPointerCapture(e.pointerId)}catch(_){}});
+st.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly,dt=Math.max(.008,(e.timeStamp-lt)/1000);a+=dx*.55;vel=vel*.5+(dx*.55/dt)*.5;if(e.pointerType!='touch')tilt=clamp(tilt+dy*.25,38,76);lx=e.clientX;ly=e.clientY;lt=e.timeStamp;paint()});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>st.addEventListener(n,()=>{drag=false;st.classList.remove('drag');vel=clamp(vel,-420,420)}));
+st.addEventListener('keydown',e=>{const m={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(m){e.preventDefault();a+=m[0];tilt=clamp(tilt+m[1],38,76);paint()}});
+let last=performance.now();(function tick(now){if(!st.isConnected)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!drag){vel+=(AUTO-vel)*Math.min(1,dt*1.3);a+=vel*dt}paint();requestAnimationFrame(tick)})(last)}
+function home(){const ver=E.filter(e=>e.verified).length;
+$('#app').innerHTML=`<section class="hero"><div class="hcopy"><span class="chip">For PWDs, seniors and everyone</span>
+<h1 class="big" aria-label="Know before you go."><span class="ln"><span style="--i:0">Know</span></span><span class="ln"><span style="--i:1">before</span></span><span class="ln"><span style="--i:2">you go.</span></span></h1>
+<p class="lead">Check an establishment's accessibility facilities before you visit, and report problems you find.</p>
+<div class="cta trio"><button class="btn" data-a="go" data-v="dir">Explore Establishments</button><button class="btn alt" data-a="how">How it works</button><button class="btn alt" data-a="go" data-v="rep">Report a barrier</button></div></div>
+<div class="hvis"><div class="stage" id="stage" tabindex="0" role="img" aria-label="Interactive 3D map of an accessible building with a route, ramp, elevator, restroom, entrance and parking. Drag, swipe or use the arrow keys to rotate it."><div class="world" id="world"><div class="cam" id="cam"><div class="spin" id="spin">${scene3()}</div></div></div><div class="pins">${PINS.map((q,i)=>`<div class="pin" data-x="${(q[1]-5)*T}" data-y="${(q[2]-5)*T}" data-z="${q[3]*T}" ${q[4]?'data-f="1"':''} style="--d:${i*.35}s;--h:${[26,50,26,44,26,48,26][i]}px"><i></i><s></s><b><em>${q[0]}</em></b></div>`).join('')}</div></div><p class="hint">Drag or swipe to rotate it yourself</p></div></section>
+<div class="glance rv"><div class="stat"><h2>${E.length}</h2>Establishments listed</div><div class="stat"><h2>${ver}</h2>Verified by an admin</div><div class="stat"><h2>6</h2>Facilities checked per place</div></div>
+<h2 class="rv">What we check</h2><div class="fac">${FAC.map(([n,t,ic],i)=>`<div class="fc rv" style="transition-delay:${i*.06}s"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><h3>${n}</h3><p>${t}</p></div>`).join('')}</div>
+<h2 id="how" class="rv" style="margin-top:2.5rem">How it works</h2><div class="steps"><div class="step rv"><b>1</b><div><h3>Find an establishment</h3><p>Search by name, filter by category, or tap a map marker.</p></div></div><div class="step rv"><b>2</b><div><h3>Check its accessibility</h3><p>Each facility is Available, Unavailable or Unknown.</p></div></div><div class="step rv"><b>3</b><div><h3>Report a concern</h3><p>Log in, describe the problem, and track its status.</p></div></div></div>
+<div class="cta-box rv"><h2>Try the demo</h2><p>Searching and viewing places is free, no account needed. To report a problem you must log in or sign up.</p><div class="cta"><button class="btn" data-a="go" data-v="dir">Find a place</button><button class="btn alt" data-a="go" data-v="signup">Create a free account</button></div></div>`;
+init3d()}
+function lists(){const rows=E.filter(e=>e.name.toLowerCase().includes(q.toLowerCase())&&(!cat||e.cat==cat));
+$('#l').innerHTML=rows.length?rows.map((e,i)=>`<button class="rowitem" data-a="open" data-v="${e.id}"><b>${String(i+1).padStart(2,'0')}</b><span><strong>${esc(e.name)}</strong><small>${e.cat}. ${Object.values(e.f).filter(v=>v=='Available').length} of 6 facilities listed as available (${e.verified?'verified':'unverified'}).</small></span></button>`).join(''):'<div class="note" style="margin-top:1rem">No establishments found. Try another name or choose "All categories".</div>';
+drawMarkers(rows)}
+let LM=null,LG=null;
+function drawMarkers(rows){if(!LM)return;LG.clearLayers();rows.forEach(e=>L.marker([e.lat,e.lng]).addTo(LG).bindPopup(`<strong>${esc(e.name)}</strong><br>${esc(e.cat)}<br><button class="btn sm" data-a="open" data-v="${e.id}">View details</button> <a href="https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}" target="_blank" rel="noopener">Directions</a>`))}
+function dir(){$('#app').innerHTML=`<h2>Find a place</h2><label for="s" class="sr">Search by name</label><input id="s" class="search" type="search" placeholder="Type a name..." value="${esc(q)}" autocomplete="off">
+<label for="c">Category</label><select id="c"><option value="">All categories</option>${CATS.map(c=>`<option ${c==cat?'selected':''}>${c}</option>`).join('')}</select>
+<h3 style="margin-top:1.4rem">Map</h3><div id="map" role="region" aria-label="Map of establishments"></div><p class="note" id="mapnote">Map data from OpenStreetMap. If the map does not load, the list below always works.</p><div id="l" style="margin-top:1rem"></div>`;LM=null;if(window.L){LM=L.map('map').setView([8.4772,124.6459],13);const t=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(LM);let bad=0;t.on('tileerror',()=>{if(++bad==3)$('#mapnote').textContent='Map tiles could not load. Please use the list below.'});LG=L.layerGroup().addTo(LM);setTimeout(()=>LM.invalidateSize(),500)}else $('#mapnote').textContent='The map could not load. Please use the list below.';lists()}
+function detail(i){curE=i;const e=E.find(x=>x.id==i),d=$('#dlg');
+d.innerHTML=`<h2>${esc(e.name)}</h2><p style="color:var(--mute)">${e.cat}<br>${esc(e.addr)}</p><p>${esc(e.desc)}</p>${e.hours?`<p>Opening hours: ${esc(e.hours)}</p>`:''}${e.contact?`<p>Contact: ${esc(e.contact)}</p>`:''}${e.demo?'<p class="note">Demonstration record, not officially confirmed.</p>':''}
+<h3>Accessibility (${e.verified?'verified by an administrator':'unverified'})</h3>${Object.entries(F).map(([k,l])=>`<div class="row"><span>${l}</span>${bd(e.f[k])}</div>`).join('')}<p>${esc(e.notes)}</p>
+<p class="note">If information is uncertain, please contact the establishment before visiting.</p>
+<p><a class="btn alt" style="display:inline-block;text-decoration:none" href="https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lng}" target="_blank" rel="noopener">Get directions (Google Maps)</a></p>
+<h3>Report a concern</h3>${me?'<button class="btn" data-a="repfor">Report a problem here</button>':'<p class="note">Browsing is free. To report a problem you need an account.</p><p><button class="btn" data-a="repfor">Log in to report</button> <button class="btn alt" data-a="signupdlg">Sign up</button></p>'}
+<p><button class="btn alt" data-a="close">Close</button></p>`;if(!d.open)d.showModal()}
+const BP='Batas Pambansa Blg. 344 (Accessibility Law)';
+const PT={bld:{l:'Building or establishment (public or private)',tr:0,law:BP,to:'The Office of the Local Building Official of your city or municipality, then the DPWH district office. You may also inform the National Council on Disability Affairs (NCDA) and your LGU PWD Affairs Office.'},
+str:{l:'Street, sidewalk or pedestrian crossing',tr:0,law:BP,to:'The city or municipal engineer\'s office and the DPWH district office.'},
+pub:{l:'Jeepney, modern PUV, bus or UV Express',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'The LTFRB regional office, and the operator or cooperative. Your LGU PWD Affairs Office can also help.'},
+tri:{l:'Tricycle, motorela, habal-habal or pedicab',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'Your LGU office that handles tricycle franchising, and the LGU PWD Affairs Office.'},
+tax:{l:'Taxi or app-based ride (Grab, etc.)',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'The LTFRB regional office and the taxi company or ride-hailing app support.'},
+sea:{l:'Ferry, boat or port',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'MARINA, the Philippine Ports Authority or port management, and the shipping line.'},
+air:{l:'Airplane or airport',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'The Civil Aviation Authority of the Philippines (CAAP) and the airline or airport operator.'},
+rail:{l:'Train, station, terminal or bus stop',tr:1,law:BP+' (public utilities) and RA 7277, the Magna Carta for Disabled Persons, as amended',to:'The DOTr and the station or terminal operator.'},
+oth:{l:'Others (something else)',tr:0,law:BP,to:'Your LGU PWD Affairs Office or the Office of the Local Building Official. You may also inform the National Council on Disability Affairs (NCDA).'}};
+const IS=['No ramp','No accessible entrance','No elevator or lift','No accessible restroom','No PWD parking','Blocked pathway or sidewalk','No priority seat or wheelchair space','Driver or staff refused a PWD or the PWD discount','No signs, guides or tactile paving','Other'];
+function rep(){if(!me)return gate('Please log in or sign up to report an accessibility barrier. This keeps reports genuine and lets you track them.','rep');$('#app').innerHTML=`<h2>Report an accessibility barrier</h2><p style="color:var(--mute);max-width:58ch">Saw a public place or a jeepney with no ramp, no priority seat, or no PWD assistance? Fill this in and we will show the law that applies and the office to take it to.</p><p class="note">Reporting as ${esc(me.name)}. Filed under: ${BP}</p>
+<form id="pf" novalidate><label for="pt">What is the problem with?</label><select id="pt">${Object.entries(PT).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('')}</select>
+<div id="sx" hidden><label for="spec">Please specify what it is</label><input id="spec" placeholder="Example: public market, pedestrian overpass, school"></div>
+<label for="pname">Name of the place or vehicle</label><input id="pname" placeholder="Example: Barangay hall, or Jeepney route 12">
+<label for="loc">Where is it? (barangay, city, landmark)</label><input id="loc" placeholder="Example: Carmen, Cagayan de Oro, near the market">
+<div id="tx" hidden><label for="plate">Plate number, route, terminal, trip or flight number</label><input id="plate"></div>
+<fieldset style="border:0;padding:0;margin:.9rem 0 0"><legend style="font-weight:700">What is missing or wrong? (pick at least one)</legend>${IS.map(x=>`<label class="chk"><input type="checkbox" class="isu" value="${x}"> ${x}</label>`).join('')}</fieldset>
+<label for="pd">Describe what you saw (at least 10 characters)</label><textarea id="pd" rows="4"></textarea>
+<label for="seen">Date you saw it</label><input id="seen" type="date" value="${new Date().toISOString().slice(0,10)}">
+
+<p class="err" id="pe" role="alert"></p><button class="btn">Submit report</button></form>`}
+function repDone(r){const p=PT[r.pt];$('#app').innerHTML=`<h2>Report received</h2><div class="stat"><p>Reference number</p><h2>${r.ref}</h2><p>You can also find it anytime under My Reports.</p><button class="btn alt sm" data-a="copy" data-v="${r.ref}">Copy number</button></div>
+<h3>Where to take it</h3><p><strong>Legal basis:</strong> ${p.law}</p><p><strong>Suggested office:</strong> ${p.to}</p><p class="note">This is a guide, not legal advice. Confirm the right office before filing, and bring photos if you have them.</p>
+<h3>Your report</h3>${[['Type',p.l+(r.spec?': '+r.spec:'')],['Place or vehicle',r.name],['Location',r.loc],['Problems',r.is.join(', ')],['Details',r.text],['Date seen',r.seen]].map(([a,b])=>`<div class="row"><span>${a}</span><span style="text-align:right">${esc(b)}</span></div>`).join('')}
+<p style="margin-top:1rem"><button class="btn" data-a="go" data-v="mine">View my reports</button> <button class="btn alt" data-a="go" data-v="rep">File another report</button></p>`}
+function gate(why,next){after=next;$('#app').innerHTML=`<h2>Please log in first</h2><div class="gate"><p>${why}</p><p>You can still search and view establishments without an account.</p><p><button class="btn" data-a="go" data-v="login">Log in</button> <button class="btn alt" data-a="go" data-v="signup">Sign up</button></p></div>`}
+const tabs=on=>`<div class="tabs"><button class="btn sm ${on=='login'?'':'alt'}" data-a="go" data-v="login">Log in</button><button class="btn sm ${on=='signup'?'':'alt'}" data-a="go" data-v="signup">Sign up</button></div>`;
+function login(){$('#app').innerHTML=`<h2>Log in</h2>${after?'<p class="note">Log in to continue. You need an account to report a problem.</p>':''}${tabs('login')}<form id="lf" novalidate><label for="le">Email address</label><input id="le" type="email" autocomplete="email"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"><p class="err" id="lerr" role="alert"></p><button class="btn">Log in</button></form>`}
+function signup(){$('#app').innerHTML=`<h2>Sign up</h2>${after?'<p class="note">Create a free account to continue. You need one to report a problem.</p>':''}${tabs('signup')}<form id="sf" novalidate><label for="sn">Full name</label><input id="sn" autocomplete="name"><label for="se">Email address</label><input id="se" type="email" autocomplete="email"><label for="sp">Password (at least 6 characters)</label><input id="sp" type="password" autocomplete="new-password"><label for="sc">Confirm password</label><input id="sc" type="password" autocomplete="new-password"><p class="err" id="serr" role="alert"></p><button class="btn">Create account</button></form>`}
+async function fillRep(){const e=E.find(x=>x.id==curE);view='rep';await draw();if(e){$('#pt').value='bld';$('#pname').value=e.name;$('#loc').value=e.addr}}
+function afterAuth(){const a=after;after='';if(a=='repfor')return fillRep();go(a||(me.role=='admin'?'admin':'dir'))}
+async function mine(){if(!me)return gate('Please log in or sign up to see your reports and track their status.','mine');
+$('#app').innerHTML='<h2>My reports</h2><p>Loading...</p>';
+const{data,error}=await sb.from('reports').select('*').eq('user_id',me.id).order('submitted_at',{ascending:false});
+if(error)return $('#app').innerHTML=`<h2>My reports</h2><p class="note">Could not load your reports: ${esc(error.message)}</p>`;
+$('#app').innerHTML='<h2>My reports</h2>'+(data.length?data.map(r=>`<div class="stat" style="margin-bottom:1rem"><h3>${esc(r.place_name)}</h3><p>Reference AP-${r.id}</p><p><strong>${esc(TL(r))}</strong><br>${esc(r.issues.join(', '))}<br>${esc(r.description)}</p><p>Submitted ${new Date(r.submitted_at).toLocaleDateString()} ${bd(r.status)}</p></div>`).join(''):`<p>You have not submitted any reports yet.</p><button class="btn" data-a="go" data-v="rep">Report an issue</button>`)}
+async function admin(){if(!me)return gate('Please log in with an administrator account to open this page.','admin');
+if(me.role!='admin'){$('#app').innerHTML='<h2>Administrators only</h2><p class="note">Your account does not have access to this page.</p>';return}
+$('#app').innerHTML='<h2>Admin dashboard</h2><p>Loading...</p>';
+const[rp,us]=await Promise.all([sb.from('reports').select('*,profiles(full_name,email)').order('submitted_at',{ascending:false}),sb.from('profiles').select('*').order('created_at')]);
+if(rp.error)return $('#app').innerHTML=`<h2>Admin dashboard</h2><p class="note">Could not load reports: ${esc(rp.error.message)}</p>`;
+const R=rp.data,p=R.filter(r=>r.status=='Pending').length,s=R.filter(r=>r.status=='Resolved').length;
+$('#app').innerHTML=`<h2>Admin dashboard</h2><div class="grid c4">${[['Registered users',us.data?.length??'?'],['Establishments',E.length],['Pending reports',p],['Resolved reports',s]].map(([l,n])=>`<div class="stat"><h2>${n}</h2>${l}</div>`).join('')}</div>
+<h3 style="margin-top:1.5rem">Recent activity</h3><ul>${R.slice(0,5).map(r=>`<li>${new Date(r.submitted_at).toLocaleDateString()}: ${esc(TL(r))} at ${esc(r.place_name)} (${r.status})</li>`).join('')||'<li>No reports yet.</li>'}</ul>
+<h3>Establishments</h3><p><button class="btn" data-a="edit" data-v="0">Add establishment</button></p><div class="tw"><table><thead><tr><th>Name</th><th>Category</th><th>Actions</th></tr></thead><tbody>${E.map(e=>`<tr><td>${esc(e.name)}</td><td>${e.cat}</td><td><button class="btn alt sm" data-a="edit" data-v="${e.id}">Edit</button> <button class="btn sm" data-a="del" data-v="${e.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>
+<h3 style="margin-top:1.5rem">Registered users</h3><div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Role</th><th>Status</th></tr></thead><tbody>${(us.data||[]).map(u=>{const me2=u.id==me.id;return `<tr><td>${esc(u.full_name)}${me2?' (you)':''}</td><td>${esc(u.email)}</td><td>${new Date(u.created_at).toLocaleDateString()}</td><td>${me2?u.role:`<select class="urole" data-u="${u.id}" aria-label="Role of ${esc(u.full_name)}">${['user','admin'].map(x=>`<option ${x==u.role?'selected':''}>${x}</option>`).join('')}</select>`}</td><td>${u.suspended?'<span class="badge Unknown">Suspended</span>':'<span class="badge Available">Active</span>'}${me2?'':`<br><button class="btn alt sm" data-a="sus" data-v="${u.id}" data-s="${u.suspended?0:1}">${u.suspended?'Reactivate':'Suspend'}</button>`}</td></tr>`}).join('')}</tbody></table></div>
+<h3 style="margin-top:1.5rem">Reports</h3><div class="tw"><table><thead><tr><th>Ref and user</th><th>Place</th><th>Concern</th><th>Status</th></tr></thead><tbody>${R.map(r=>`<tr><td>AP-${r.id}<br>${new Date(r.submitted_at).toLocaleDateString()}<br>${esc(r.profiles?.full_name)}<br>${esc(r.profiles?.email)}</td><td>${esc(r.place_name)}<br>${esc(r.location)}</td><td><strong>${esc(TL(r))}</strong><br>${esc(r.issues.join(', '))}<br>${esc(r.description)}</td><td>${bd(r.status)}<br><select class="pst" data-p="${r.id}" aria-label="Set status">${['Pending','Approved','Rejected','Resolved'].map(x=>`<option ${x==r.status?'selected':''}>${x}</option>`).join('')}</select></td></tr>`).join('')||'<tr><td colspan="4">No reports yet.</td></tr>'}</tbody></table></div>`}
+function edit(i){editId=i;const e=i?E.find(x=>x.id==i):{name:'',desc:'',hours:'',contact:'',cat:CATS[0],addr:'',lat:8.4772,lng:124.6459,f:unk(),notes:'',verified:false},d=$('#dlg');
+d.innerHTML=`<h2>${i?'Edit':'Add'} establishment</h2><form id="ef"><label for="n">Name</label><input id="n" value="${esc(e.name)}"><label for="k">Category</label><select id="k">${CATS.map(c=>`<option ${c==e.cat?'selected':''}>${c}</option>`).join('')}</select><label for="a">Address</label><input id="a" value="${esc(e.addr)}">
+<label for="ds">Short description</label><input id="ds" value="${esc(e.desc)}"><label for="hr">Opening hours</label><input id="hr" value="${esc(e.hours)}"><label for="ct">Contact information</label><input id="ct" value="${esc(e.contact)}"><label for="la">Latitude</label><input id="la" type="number" step="any" value="${e.lat}"><label for="lo">Longitude</label><input id="lo" type="number" step="any" value="${e.lng}">
+${Object.entries(F).map(([k,l])=>`<label for="f${k}">${l}</label><select id="f${k}">${['Unknown','Available','Unavailable'].map(o=>`<option ${o==e.f[k]?'selected':''}>${o}</option>`).join('')}</select>`).join('')}
+<label for="no">Accessibility notes</label><input id="no" value="${esc(e.notes)}"><label for="v">Verification</label><select id="v"><option>Unverified</option><option ${e.verified?'selected':''}>Verified</option></select>
+<p class="err" id="er" role="alert"></p><button class="btn">Save</button> <button type="button" class="btn alt" data-a="close">Cancel</button></form>`;d.showModal()}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,d=$('#dlg');
+if(a=='go'){if(v!='login'&&v!='signup')after='';go(v)}else if(a=='how')$('#how').scrollIntoView({behavior:'smooth'});else if(a=='open')detail(+v);else if(a=='close')d.close();
+else if(a=='theme'){root.dataset.theme=root.dataset.theme=='light'?'dark':'light';nav();$('#theme').focus()}
+else if(a=='menu'){mo=!mo;nav();$('#mb').focus()}
+else if(a=='signupdlg'){d.close();after='repfor';go('signup')}
+else if(a=='copy'){navigator.clipboard?.writeText(v).then(()=>toast('Number copied.'),()=>toast('Could not copy. Please write it down.'))}
+else if(a=='repfor'){d.close();if(!me){after='repfor';toast('Please log in or sign up to report a problem.');go('login')}else await fillRep()}
+else if(a=='out'){await sb.auth.signOut();me=null;go('home');toast('Logged out')}else if(a=='edit')edit(+v);
+else if(a=='sus'){const on=t.dataset.s=='1';if(confirm(on?'Suspend this user? They will not be able to submit reports.':'Reactivate this user?')){const{error}=await sb.from('profiles').update({suspended:on}).eq('id',v);toast(error?'Could not update: '+error.message:on?'User suspended.':'User reactivated.')}admin()}
+else if(a=='del'){delId=+v;d.innerHTML=`<h2>Delete establishment?</h2><p>Reports about it are kept. This cannot be undone.</p><button class="btn" data-a="yes">Delete</button> <button class="btn alt" data-a="close">Cancel</button>`;d.showModal()}
+else if(a=='yes'){const{error}=await sb.from('establishments').delete().eq('id',delId);d.close();if(error)toast('Could not delete: '+error.message);else{await loadE();toast('Establishment deleted.')}admin()}});
+document.addEventListener('input',e=>{if(e.target.id=='s'){q=e.target.value;lists()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='pt'){$('#tx').hidden=!PT[t.value].tr;$('#sx').hidden=t.value!='oth'}if(t.classList.contains('urole')){if(!confirm('Change this user role to '+t.value+'?')){admin();return}const{error}=await sb.from('profiles').update({role:t.value}).eq('id',t.dataset.u);toast(error?'Could not update: '+error.message:'Role updated.');admin()}
+if(t.classList.contains('pst')){const{error}=await sb.from('reports').update({status:t.value}).eq('id',t.dataset.p);toast(error?'Could not update: '+error.message:'Report status updated.');admin()}if(t.id=='c'){cat=t.value;lists()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const d=$('#dlg');
+if(e.target.id=='lf'){const em=$('#le').value.trim().toLowerCase(),pw=$('#lp').value,er=$('#lerr'),b=e.target.querySelector('button');
+if(!em||!pw)return er.textContent='Please enter your email address and password.';
+if(!VAL.test(em))return er.textContent='Please enter a valid email address.';
+b.disabled=true;b.textContent='Logging in...';const{error}=await sb.auth.signInWithPassword({email:em,password:pw});b.disabled=false;b.textContent='Log in';
+if(error)return er.textContent=error.message=='Invalid login credentials'?'Email or password is incorrect. If you are new, please sign up first.':error.message;
+await loadMe();toast('Welcome back, '+me.name+'.');afterAuth();return}
+if(e.target.id=='sf'){const n=$('#sn').value.trim(),em=$('#se').value.trim().toLowerCase(),pw=$('#sp').value,er=$('#serr'),b=e.target.querySelector('button');
+if(!n||!em||!pw||!$('#sc').value)return er.textContent='Please fill in every field.';
+if(!VAL.test(em))return er.textContent='Please enter a valid email address.';
+if(pw.length<6)return er.textContent='Password must be at least 6 characters.';
+if(pw!==$('#sc').value)return er.textContent='The two passwords do not match.';
+b.disabled=true;b.textContent='Creating account...';const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{full_name:n}}});b.disabled=false;b.textContent='Create account';
+if(error)return er.textContent=error.message;
+if(!data.session)return er.textContent='Account created. Please confirm your email, then log in.';
+await loadMe();toast('Account created. You are now logged in.');afterAuth();return}
+if(e.target.id=='pf'){if(!me)return gate('Please log in or sign up to submit a report.','rep');const g=i=>$('#'+i).value.trim(),is=[...document.querySelectorAll('.isu:checked')].map(x=>x.value),b=e.target.querySelector('button');
+if((g('pt')=='oth'&&!g('spec'))||!g('pname')||!g('loc')||!is.length||g('pd').length<10)return $('#pe').textContent='Please enter what it is (if you chose Others), the place or vehicle name, the location, at least one problem, and a description of 10 or more characters.';
+if(me.suspended)return $('#pe').textContent='Your account is suspended, so you cannot submit reports. Please contact the administrator.';
+b.disabled=true;b.textContent='Sending...';
+const row={user_id:me.id,establishment_id:E.find(x=>x.name==g('pname'))?.id||null,ptype:g('pt'),spec:g('spec'),place_name:g('pname'),location:g('loc'),plate:g('plate'),issues:is,description:g('pd'),seen_on:g('seen')||null};
+const{data,error}=await sb.from('reports').insert(row).select().single();
+if(error){b.disabled=false;b.textContent='Submit report';return $('#pe').textContent='Could not save your report: '+error.message}
+repDone({ref:'AP-'+data.id,pt:row.ptype,spec:row.spec,name:row.place_name,loc:row.location,is,text:row.description,seen:row.seen_on});toast('Report received.');scrollTo(0,0);return}
+if(e.target.id=='ef'){const la=parseFloat($('#la').value),lo=parseFloat($('#lo').value);
+if(!$('#n').value.trim()||!$('#a').value.trim()||isNaN(la)||isNaN(lo)||la<-90||la>90||lo<-180||lo>180)return $('#er').textContent='Name, address, and valid latitude and longitude are required.';
+const row={name:$('#n').value.trim(),category:$('#k').value,address:$('#a').value.trim(),description:$('#ds').value.trim(),opening_hours:$('#hr').value.trim(),contact_information:$('#ct').value.trim(),latitude:la,longitude:lo,notes:$('#no').value.trim(),verified:$('#v').value=='Verified',...Object.fromEntries(Object.keys(F).map(k=>[k,$('#f'+k).value]))};
+const{error}=await(editId?sb.from('establishments').update(row).eq('id',editId):sb.from('establishments').insert(row));
+if(error)return $('#er').textContent='Could not save: '+error.message;
+d.close();await loadE();toast('Establishment saved.');admin()}});
+document.addEventListener('click',e=>{if(mo&&!e.target.closest('#mnu,#mb')){mo=false;nav()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&mo){mo=false;nav();$('#mb').focus()}});
+document.addEventListener('pointermove',e=>{root.style.setProperty('--x',e.clientX+'px');root.style.setProperty('--y',e.clientY+'px');const c=$('#cur');c.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;c.classList.toggle('big',!!e.target.closest?.('.rowitem'))});
+function countUp(){document.querySelectorAll('.stat h2:not([data-c])').forEach(h=>{h.dataset.c=1;const n=parseInt(h.textContent);if(isNaN(n)||String(n)!=h.textContent.trim())return;const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);h.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)})(t0)})}
+const spotAt=(x,y)=>{root.style.setProperty('--x',x+'px');root.style.setProperty('--y',y+'px')};
+['touchstart','touchmove'].forEach(n=>document.addEventListener(n,e=>{const t=e.touches[0];if(t)spotAt(t.clientX,t.clientY)},{passive:true}));
+if(matchMedia('(pointer:fine)').matches)document.body.classList.add('fine');
+function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>h[i]&&c.setAttribute('data-label',h[i])))})}
+new MutationObserver(()=>{labelTables();countUp()}).observe($('#app'),{childList:true,subtree:true});
+const hdr=document.querySelector('header'),setHH=()=>root.style.setProperty('--hh',hdr.offsetHeight+'px');setHH();addEventListener('resize',setHH);if(window.ResizeObserver)new ResizeObserver(setHH).observe(hdr);
+(async()=>{const a=$('#app');if(!sb){a.innerHTML='<h2>Setup needed</h2><p class="note">Open config.js and paste your Supabase project URL and publishable key. See README.md. (This message also appears if the Supabase library could not load.)</p>';a.classList.add('in');nav();return}
+await loadMe();await loadE();sb.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'){me=null;nav()}});draw()})();
+</script></body></html>
